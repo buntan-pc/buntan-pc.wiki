@@ -2,12 +2,7 @@
 
 ## 状態
 
-- [ ] Draft: 書き途中で起案まで至っていない
-- [x] Proposed: ひとまず書き上がり、起案された
-- [ ] Accepted: ADR が受け入れられた
-- [ ] Rejected: ADR が却下された
-- [ ] Deprecated: 内容が古くなり無効になった
-- [ ] Superseded: 後続の ADR により取って代わられた
+Proposed
 
 ## 背景・文脈
 
