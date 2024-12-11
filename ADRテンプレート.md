@@ -7,12 +7,12 @@
 ## 状態
 
 Draft, Proposed, Accepted, Rejected, Deprecated, Superseded のいずれか。
-- [] Draft: 書き途中で起案まで至っていない
-- [] Proposed: ひとまず書き上がり、起案された
-- [] Accepted: ADR が受け入れられた
-- [] Rejected: ADR が却下された
-- [] Deprecated: 内容が古くなり無効になった
-- [] Superseded: 後続の ADR により取って代わられた
+- [x] Draft: 書き途中で起案まで至っていない
+- [ ] Proposed: ひとまず書き上がり、起案された
+- [ ] Accepted: ADR が受け入れられた
+- [ ] Rejected: ADR が却下された
+- [ ] Deprecated: 内容が古くなり無効になった
+- [ ] Superseded: 後続の ADR により取って代わられた
 
 Proposed はレビュー待ちの状態である。レビューの結果、修正すべき点があれば Proposed のまま修正を行う。
 
