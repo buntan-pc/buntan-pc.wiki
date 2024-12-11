@@ -6,7 +6,19 @@
 
 ## 状態
 
-draft, proposed, accepted, rejected, deprecated, superseded のいずれか。
+Draft, Proposed, Accepted, Rejected, Deprecated, Superseded のいずれか。
+- [] Draft: 書き途中で起案まで至っていない
+- [] Proposed: ひとまず書き上がり、起案された
+- [] Accepted: ADR が受け入れられた
+- [] Rejected: ADR が却下された
+- [] Deprecated: 内容が古くなり無効になった
+- [] Superseded: 後続の ADR により取って代わられた
+
+Proposed はレビュー待ちの状態である。レビューの結果、修正すべき点があれば Proposed のまま修正を行う。
+
+一度 Accepted になったら、以後 ADR の内容は変更すべきでない。（もちろん状態の更新などは発生しうる。本質的な内容を変えないということ。）
+
+ADR を却下する際は、将来まだ同じ議論が繰り返されるのを避けるために、却下の理由を追記して Rejected 状態へ更新する。
 
 ## 背景・文脈
 
