@@ -63,4 +63,61 @@ CPU 性能が低い場合は 2 が問題になる可能性がある。
 
 ## 結果
 
-この決定によって何が簡単に、あるいは難しくなるのか。
+主な結果は次の通り。詳細はそれぞれ後述する。
+
+1. コンパイラが出力するアセンブリコードの可読性が上がった。
+
+### コンパイラ出力の可読性向上
+
+```c
+int f(int a) {
+    return 1 + a * 2;
+}
+```
+
+このコードを [OpeLa Compiler V1](https://github.com/uchan-nos/opela/tree/master/compiler/v1) と [ucc for BuntanPC](https://github.com/buntan-pc/buntan-pc/tree/main/ucc) でコンパイルした結果を比較する。`1 + a * 2` に対応する部分のみ示す。
+OpeLa Compiler V1 の対象 CPU は x86-64、ucc for BuntanPC の対象 CPU は BuntanPC CPU だ。
+なお、OpeLa Compiler は OpeLa 言語のコンパイラなので、上記の C 言語コードを同等の OpeLa 言語に変換してから入力している。
+
+OpeLa Compiler V1
+
+```
+    push 1
+    lea rax, [rbp-8]
+    push qword ptr [rax]
+    push 2
+    pop rdi
+    pop rax
+    imul rax, rdi
+    push rax
+    pop rdi
+    pop rax
+    add rax, rdi
+    push rax
+    pop rax
+```
+
+ucc for BuntanPC
+
+```
+    push 1
+    ld fp+0
+    push 2
+    mul
+    add
+```
+
+圧倒的に ucc for BuntanPC の方が出力が少なく、可読性が高いと uchan は考える。
+
+もし OpeLa Compiler V1 がスタックマシンをエミュレートせず、レジスタを活用するコードを出すとしたら、こんな出力になるだろう。（push/pop を無くし、レジスタを活用）
+
+```
+    mov rbx, 1
+    lea rax, [rbp-8]
+    mov rax, qword ptr [rax]
+    mov rdi, 2
+    imul rax, rdi
+    add rax, rbx
+```
+
+このコードと比較しても ucc for BuntanPC の出力は小さい。ucc for BuntanPC の演算系命令は明示的なオペランドを取らないことが大きな理由だ。
