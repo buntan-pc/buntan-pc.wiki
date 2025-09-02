@@ -71,14 +71,26 @@ CPU 性能が低い場合は 2 が問題になる可能性がある。
 
 ### 1. コンパイラが出力するアセンブリコードの可読性が上がった
 
+もう少し正確に表現すると、レジスタマシンタイプの CPU（x86 とか RISC-V とか）上で 2 個のレジスタを使い簡易なコンパイルを行うより、
+スタックマシン用の命令セットを持った CPU を使う方が、同程度のコンパイラの複雑さなのに読みやすいコードになるという主張である。
+
+「レジスタマシンタイプの CPU 上で 2 個のレジスタを使い簡易なコンパイル」は大きく 2 つのやり方を想定している。
+1. push/pop を使ってスタックマシンをエミュレートする方法
+    - これは「[低レイヤを知りたい人のためのCコンパイラ作成入門](https://www.sigbus.info/compilerbook)」で紹介された方法だ。
+    - 例えば `X+Y` は `PUSH X; PUSH Y; POP B; POP A; ADD A, B; PUSH A;` というような命令列を出力する。
+2. 高々 2 個のレジスタだけを使い、部分式の計算結果をいちいちメモリに保存し、必要になったときに読み出す方法
+    - 保存するメモリ位置をコンパイラ自身が計算するというだけで、1 のやり方と難易度に大差はない。
+
+次のコードを [OpeLa Compiler V1](https://github.com/uchan-nos/opela/tree/master/compiler/v1) と [ucc for BuntanPC](https://github.com/buntan-pc/buntan-pc/tree/main/ucc) でコンパイルした結果を比較する。`1 + a * 2` に対応する部分のみ示す。
+
 ```c
 int f(int a) {
     return 1 + a * 2;
 }
 ```
 
-このコードを [OpeLa Compiler V1](https://github.com/uchan-nos/opela/tree/master/compiler/v1) と [ucc for BuntanPC](https://github.com/buntan-pc/buntan-pc/tree/main/ucc) でコンパイルした結果を比較する。`1 + a * 2` に対応する部分のみ示す。
-OpeLa Compiler V1 の対象 CPU は x86-64、ucc for BuntanPC の対象 CPU は BuntanPC CPU だ。
+OpeLa Compiler V1 の対象 CPU は x86-64 で、その上でスタックマシンをエミュレートしたコードを生成する。
+ucc for BuntanPC の対象 CPU はスタックマシンアーキテクチャを採用した BuntanPC CPU であるので、そのままスタックマシン用命令を使用する。
 なお、OpeLa Compiler は OpeLa 言語のコンパイラなので、上記の C 言語コードを同等の OpeLa 言語に変換してから入力している。
 
 OpeLa Compiler V1
@@ -179,6 +191,7 @@ RISC-V の場合、小さな即値は 16 ビットの li 命令に収まるが�
 ### 3. スタックマシンはアウトオブオーダ実行との相性が悪い
 
 結果というよりは後になって分かったことの一つが、スタックマシン方式の CPU が実用されない理由だ。
+ただし、現段階では uchan が数値的に検証したりしたわけではなく、集めてきた情報を元に推論している状態である。
 
 現代は CPU をレジスタマシンとして構成し、コンパイラが頑張ってレジスタを活用したコードを出力するやり方が主流である。
 この方法は、コンパイラが誤って使用中のレジスタを破壊しないようレジスタの使用状況を管理する必要があり、面倒だ。
